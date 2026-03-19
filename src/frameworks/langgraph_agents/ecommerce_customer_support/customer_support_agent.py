@@ -14,12 +14,12 @@ from langchain_openai.chat_models import ChatOpenAI
 from langchain.schema import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from langchain_core.messages.tool import ToolMessage
 from langchain.callbacks.streaming_stdout import StreamingStdOutCallbackHandler
-
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.tools import tool
 from langgraph.graph import StateGraph, END
 
-from traceloop.sdk import Traceloop
-from src.common.observability.loki_logger import log_to_loki
+# from traceloop.sdk import Traceloop
+# from src.common.observability.loki_logger import log_to_loki
 
 
 
@@ -30,34 +30,34 @@ os.environ["OTEL_EXPORTER_OTLP_INSECURE"] = "true"
 def send_customer_message(order_id: str, text: str) -> str:
     """Send a plain response to the customer."""
     print(f"[TOOL] send_customer_message → {text}")
-    log_to_loki("tool.send_customer_message", f"order_id={order_id}, text={text}")
+    # log_to_loki("tool.send_customer_message", f"order_id={order_id}, text={text}")
     return "sent"
 
 @tool
 def issue_refund(order_id: str, amount: float) -> str:
     """Issue a refund for the given order."""
     print(f"[TOOL] issue_refund(order_id={order_id}, amount={amount})")
-    log_to_loki("tool.issue_refund", f"order_id={order_id}, amount={amount}")
+    # log_to_loki("tool.issue_refund", f"order_id={order_id}, amount={amount}")
     return "refund_queued"
 
 @tool
 def cancel_order(order_id: str) -> str:
     """Cancel an order that hasn't shipped."""
     print(f"[TOOL] cancel_order(order_id={order_id})")
-    log_to_loki("tool.cancel_order", f"order_id={order_id}")
+    # log_to_loki("tool.cancel_order", f"order_id={order_id}")
     return "cancelled"
 
 @tool
 def update_address_for_order(order_id: str, shipping_address: dict) -> str:
     """Change the shipping address for a pending order."""
     print(f"[TOOL] update_address_for_order(order_id={order_id}, address={shipping_address})")
-    log_to_loki("tool.update_address_for_order", f"order_id={order_id}, address={shipping_address}")
+    # log_to_loki("tool.update_address_for_order", f"order_id={order_id}, address={shipping_address}")
     return "address_updated"
 
 TOOLS = [send_customer_message, issue_refund, cancel_order, update_address_for_order]
 
-Traceloop.init(disable_batch=True, app_name="customer_support_agent")
-llm = ChatOpenAI(model="gpt-4o", temperature=0.0, callbacks=[StreamingStdOutCallbackHandler()],  
+# Traceloop.init(disable_batch=True, app_name="customer_support_agent")
+llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.0, callbacks=[StreamingStdOutCallbackHandler()],  
     verbose=True).bind_tools(TOOLS)
 
 class AgentState(TypedDict):
